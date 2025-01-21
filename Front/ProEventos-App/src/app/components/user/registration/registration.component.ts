@@ -27,10 +27,12 @@ export class RegistrationComponent implements OnInit {
 
     this.form = this.fb.group({
       primeiroNome: ['', Validators.required],
-      ultimoNome: ['', Validators.required, ],
-      email: ['', Validators.required, Validators.email],
+      ultimoNome: ['', Validators.required],
+      email: ['', 
+        [Validators.required, Validators.email]],
       userName: ['', Validators.required],
-      senha: ['', Validators.required, Validators.minLength(6)],
+      senha: ['', 
+        [Validators.required, Validators.minLength(6)]],
       confirmeSenha: ['', Validators.required],
     },formOptions);
   }
