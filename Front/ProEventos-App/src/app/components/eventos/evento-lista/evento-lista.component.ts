@@ -20,6 +20,7 @@ export class EventoListaComponent implements OnInit {
   public margemImagem =10;
   public exibirImagem = true;
   private filtroListado ='';
+  public eventoId = 0;
 
   public get filtroLista() {
   return this.filtroListado;
@@ -45,13 +46,13 @@ export class EventoListaComponent implements OnInit {
 
   public ngOnInit(): void {
     this.spinner.show();
-    this.getEventos();
+    this.carregarEventos();
   }
 
   public alterarImagem():void{
     this.exibirImagem = !this.exibirImagem;
   }
-  public getEventos(): void {
+  public carregarEventos(): void {
       this.eventoService.getEventos().subscribe({next: (eventos: Evento[]) => {
       this.eventos = eventos;
       this.eventosFiltrados = this.eventos;
@@ -63,13 +64,34 @@ export class EventoListaComponent implements OnInit {
       complete:() =>   this.spinner.hide()
   });
   }
-  openModal(template: TemplateRef<void>): void {
+  openModal(event: any,template: TemplateRef<void>, eventoId: number): void {
+    event.stopPropagation();
+    this.eventoId = eventoId
     this.modalRef = this.modalService.show(template, { class: 'modal-sm' });
   }
 
   confirm(): void {
+    this.spinner.show();
     this.modalRef?.hide();
-    this.toastr.success('O Evento foi deletado com Sucesso.', 'Deletado!');
+
+    this.eventoService.deleteEvento(this.eventoId).subscribe({
+      next: (result: any) => {
+        if (result.message === "Deletado"){
+          console.log(result);
+          this.toastr.success('O Evento foi deletado com Sucesso.', 'Deletado!');
+          this.spinner.hide();
+          this.carregarEventos();
+        }
+      },
+      error: (error: any) => {
+        this.spinner.hide();
+        this.toastr.error(`Erro ao tentar deletar o Evento ${this.eventoId}`, 'Erro!');
+        console.error(error);
+      },
+      complete: () => {
+        this.spinner.hide();
+      }
+    });
   }
 
   decline(): void {
