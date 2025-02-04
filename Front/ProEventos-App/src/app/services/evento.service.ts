@@ -3,13 +3,14 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Evento } from '../models/Evento';
 import { take } from 'rxjs/operators';
+import { environment } from '@evironments/environment';
 
 @Injectable(
   // { providedIn: 'root'}
 )
 export class EventoService {
 
-  baseUrl = 'https://localhost:5001/api/eventos';
+  baseUrl = environment.apiURL + '/api/eventos';
   constructor(private http: HttpClient) { }
 
   public getEventos(): Observable<Evento[]> {
@@ -50,5 +51,15 @@ export class EventoService {
     .delete(`${this.baseUrl}/${id}`)
     .pipe(take(1));
   }
+  public postUpload(eventoId: number, file: FileList): Observable<Evento> {
+    const fileToUpload = file[0] as File;
+    const formData = new FormData();
+    formData.append('file', fileToUpload);
+
+    return this.http
+      .post<Evento>(`${this.baseUrl}/upload-image/${eventoId}`, formData)
+      .pipe(take(1));
+  }
+  
 }
 

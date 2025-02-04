@@ -21,6 +21,7 @@ import { Lote } from '@app/models/Lote';
 import { LoteService } from '@app/services/lote.service';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { Template } from '@angular/compiler/src/render3/r3_ast';
+import { environment } from '@evironments/environment';
 
 @Component({
   selector: 'app-evento-detalhe',
@@ -36,6 +37,8 @@ export class EventoDetalheComponent implements OnInit {
   eventoId: number = 0;
   modalRef!: BsModalRef;
   loteAtual = { id: 0, nome: '', indice: 0 };
+  imagemURL = 'assets/upload.png';
+  file!: FileList;
 
   get modoEditar(): boolean {
     return this.estadoSalvar === 'put';
@@ -103,6 +106,9 @@ export class EventoDetalheComponent implements OnInit {
             // this.evento.lotes.forEach(lote => { 
             //   this.lotes.push(this.criarLote(lote));
             // });
+            if (this.evento.imagemUrl !== '') {
+              this.imagemURL = environment.apiURL + '/Resources/Images/'+ this.evento.imagemUrl;
+            }
             this.carregarLotes();
           },
           (error: any) => {
@@ -144,7 +150,7 @@ export class EventoDetalheComponent implements OnInit {
       qtdPessoas: ['', [Validators.required, Validators.max(120000)]],
       telefone: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      imagemUrl: ['', Validators.required],
+      imagemUrl: [''],
       lotes: this.fb.array([]),
     });
   }
@@ -242,6 +248,29 @@ export class EventoDetalheComponent implements OnInit {
 
   }
   declineDeleteLote() {
+    this.modalRef.hide();
+  }
 
+  onFileChange(ev: any): void {
+    const reader = new FileReader();
+
+    reader.onload = (event: any) => this.imagemURL = event.target.result;
+
+    this.file = ev.target.files;
+    reader.readAsDataURL(this.file[0]);
+    this.uploadImagem();
+  }
+  uploadImagem(): void {
+    this.spinner.show();
+    this.eventoService.postUpload(this.eventoId, this.file).subscribe(
+      () => {
+        this.toastr.success('Imagem atualizada com Sucesso', 'Sucesso!');
+        this.carregarEvento();
+      },
+      (error: any) => {
+        this.toastr.error('Erro ao fazer upload de imagem', 'Erro!');
+        console.log(error);
+      }
+    ).add(() => this.spinner.hide());
   }
 }

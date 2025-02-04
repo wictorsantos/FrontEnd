@@ -55,7 +55,7 @@
           <img
             [collapse]="!exibirImagem"
             [isAnimated]="true"
-            src="../../../../assets/foto1.png"
+            [src]="mostraImagem(evento.imagemUrl)"
             alt="imagem de eventos"
             [style.width.px]="larguraImagem"
             [style.margin.px]="margemImagem"
