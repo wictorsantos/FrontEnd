@@ -1,6 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { AbstractControl, AbstractControlOptions, Form, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ValidatorField } from '@app/helpers/ValidatorField';
+import { UserUpdate } from '@app/models/Identity/UserUpdate';
+import { AccountService } from '@app/services/account.service';
+import { NgxSpinnerService } from 'ngx-spinner';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-perfil',
@@ -8,42 +13,82 @@ import { ValidatorField } from '@app/helpers/ValidatorField';
   styleUrls: ['./perfil.component.scss']
 })
 export class PerfilComponent implements OnInit {
+  userUpdate = {} as UserUpdate;
   form!:FormGroup;
 
-  constructor(private fb:FormBuilder) {}
+  constructor(private fb:FormBuilder,
+              public accountService: AccountService,
+              private router: Router,
+              private toaster: ToastrService,
+              private spinner: NgxSpinnerService
+  ) {}
   
   get f(): any { return this.form.controls; }
 
   onSubmit(): void {
-    if (this.form.invalid) {
-      return;
-    }
-    console.log(this.form.value);
+    this.atualizarUsuario();
   }
+
   ngOnInit() {
     this.validation();
+    this.carregarUsuario();
   }
+
+  private carregarUsuario(): void {
+    this.spinner.show();
+    this.accountService.getUser().subscribe(
+      (userRetorno: UserUpdate) => {
+        console.log(userRetorno);
+        this.userUpdate = userRetorno;
+        this.form.patchValue(this.userUpdate);
+        this.toaster.success('Usuário carregado!', 'Sucesso!');
+      },
+      (error) => {
+        console.error(error);
+        this.toaster.error('Erro ao carregar usuário', 'Erro!');
+      }
+    )
+    .add(() => this.spinner.hide());
+  }
+
+  public atualizarUsuario(){
+    this.userUpdate = { ...this.form.value };
+    this.spinner.show();
+    
+    this.accountService.updateUser(this.userUpdate).subscribe(
+      () => this.toaster.success('Usuário atualizado com sucesso!', 'Sucesso!'),
+      (error) => {
+        this.toaster.error(error.error);
+                 console.error(error);
+      }
+    )
+    .add(() => {
+      this.spinner.hide();
+    });
+  }
+
   private validation(): void {
 
     const formOptions: AbstractControlOptions = {
-      validators: ValidatorField.MustMatch('senha', 'confirmeSenha')
+      validators: ValidatorField.MustMatch('password', 'confirmePassword')
     }
     this.form = this.fb.group({
+      userName:[''],
       primeiroNome: ['',Validators.required],
       ultimoNome: ['',Validators.required],
-      telefone: ['',Validators.required],
+      phoneNumber: ['',Validators.required],
       descricao: ['',Validators.required],
-      funcao: ['',Validators.required],
-      titulo: ['',Validators.required],
+      funcao: ['NaoInformado',Validators.required],
+      titulo: ['NaoInformado',Validators.required],
       email: ['',
         [Validators.required, Validators.email],],
-      //userName: ['',Validators.required],
-      senha: ['',
-        [Validators.required, Validators.minLength(6)]],
-      confirmeSenha: ['',Validators.required], 
+      password: ['',
+        [Validators.required, Validators.minLength(4)]],
+      confirmePassword: ['',Validators.required], 
     },formOptions)
 
-  }public resetForm(event: any): void {
+  }
+  public resetForm(event: any): void {
     event.preventDefault();
     this.form.reset();
   }

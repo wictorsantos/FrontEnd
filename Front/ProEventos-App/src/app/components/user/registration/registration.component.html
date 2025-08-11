@@ -11,7 +11,7 @@
 	<div class="col-md-6">
 
 		<!--FORM VAI AQUI-->
-    <form [formGroup]="form" class="p-1">
+    <form [formGroup]="form" class="p-1" (ngSubmit)="register()">
       <div class="pb-2 d-block d-md-none">
         <h3 class="border-bottom">Cadastro de Usuário</h3>
       </div>
@@ -51,18 +51,18 @@
         <div class="form-group col-sm-6">
           <label for="">Senha:</label>
           <input class="form-control" type="password" 
-          formControlName="senha"
-          [ngClass]=cssValidator(f.senha) placeholder="Digite uma Senha" />
-          <div *ngIf="f.senha.errors?.required&& f.senha.touched" class="invalid-feedback"> Senha obrigatório.</div>
-          <div *ngIf="f.senha.errors?.minlength && f.senha.touched" class="invalid-feedback"> Deve conter no minimo 6 caracteres.</div>
+          formControlName="password"
+          [ngClass]=cssValidator(f.password) placeholder="Digite uma Senha" />
+          <div *ngIf="f.password.errors?.required&& f.password.touched" class="invalid-feedback"> Senha obrigatório.</div>
+          <div *ngIf="f.password.errors?.minlength && f.password.touched" class="invalid-feedback"> Deve conter no minimo 6 caracteres.</div>
         </div>
         <div class="form-group col-sm-6">
           <label for="">Confirmar Senha:</label>
           <input class="form-control" type="password" 
-          formControlName="confirmeSenha"
-          [ngClass]=cssValidator(f.confirmeSenha) placeholder="Confirme a Senha" />
-          <div *ngIf="f.confirmeSenha.errors?.required" class="invalid-feedback">Confirmação de Senha é obrigatório.</div>
-          <div *ngIf="f.confirmeSenha.errors?.mustMatch" class="invalid-feedback">Senhas não conferem.</div>
+          formControlName="confirmePassword"
+          [ngClass]=cssValidator(f.confirmePassword) placeholder="Confirme a Senha" />
+          <div *ngIf="f.confirmePassword.errors?.required" class="invalid-feedback">Confirmação de Senha é obrigatório.</div>
+          <div *ngIf="f.confirmePassword.errors?.mustMatch" class="invalid-feedback">Senhas não conferem.</div>
         </div>
       </div>
       <div class="form-row p-1 mb-3">
@@ -73,7 +73,7 @@
       </div>
       <div class="form-row">
         <div class="form-group col-12">
-          <button class="btn btn-lg btn-success btn-block px-5"[disabled]="!form.valid">
+          <button class="btn btn-lg btn-success btn-block px-5"[disabled]="!form.valid" type ="submit">
             Registar
           </button>
         </div>
